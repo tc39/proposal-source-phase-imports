@@ -1168,16 +1168,46 @@ contributors: Luca Casonato, Guy Bedford, Nicolò Ribaudo
                 <p>Link must have completed successfully prior to invoking this method.</p>
               </td>
             </tr>
+          </table>
+        </emu-table>
+
+        <p><ins>A <dfn id="module-source-record" variants="Module Source Records">Module Source Record</dfn> represents the host-defined metadata and kind of a module source, independent of the linking and evaluation state of a Module Record. A Module Source Record can exist without a Module Record.</ins></p>
+        <emu-table id="table-module-source-record-fields" caption="Module Source Record Fields">
+          <table>
+            <thead>
+              <tr>
+                <th>
+                  Field Name
+                </th>
+                <th>
+                  Value Type
+                </th>
+                <th>
+                  Meaning
+                </th>
+              </tr>
+            </thead>
             <tr>
               <td>
-                <ins>GetModuleSourceKind ( ): a String</ins>
+                <ins>[[HostDefined]]</ins>
               </td>
               <td>
-                <p><ins>Returns a constant string for each concrete module record that exposes a source representation through their [[ModuleSource]] field, to be used as the return value of the %Symbol.toStringTag% getter on %AbstractModuleSource%.</ins></p>
-                <p><ins>For Module Records that do not have a source representation (currently all ECMA-262-defined Module Records), GetModuleSourceKind() is never called.</ins></p>
+                <ins>anything (default value is *undefined*)</ins>
               </td>
-              <ins><td>
-              </td></ins>
+              <td>
+                <ins>Field reserved for use by host environments that need to associate additional information with a module source, independent of any Realm or Module Record.</ins>
+              </td>
+            </tr>
+            <tr>
+              <td>
+                <ins>[[ModuleSourceKind]]</ins>
+              </td>
+              <td>
+                <ins>a String</ins>
+              </td>
+              <td>
+                <ins>A constant string identifying the kind of module source, to be used as the return value of the %Symbol.toStringTag% getter on %AbstractModuleSource%.</ins>
+              </td>
             </tr>
           </table>
         </emu-table>
@@ -1899,30 +1929,33 @@ contributors: Luca Casonato, Guy Bedford, Nicolò Ribaudo
         </emu-alg>
       </emu-clause>
 
-      <emu-clause id="sec-hostgetmodulesourcemodulerecord" type="host-defined abstract operation">
+      <emu-clause id="sec-hostgetmodulesourcerecord" type="host-defined abstract operation">
         <h1>
           <ins>
-            HostGetModuleSourceModuleRecord (
+            HostGetModuleSourceRecord (
               _specifier_: an Object,
-            ): a Module Record or ~not-a-source~
+            ): a Module Source Record or ~not-a-source~
           </ins>
         </h1>
         <dl class="header">
           <dt>description</dt>
-          <dd>Allows hosts to provide the concrete Module Record for a non-ECMA-262 module source object.</dd>
+          <dd>Allows hosts to provide the Module Source Record for a non-ECMA-262 module source object.</dd>
         </dl>
 
-        <p>An implementation of HostGetModuleSourceModuleRecord must conform to the following requirements:</p>
+        <p>An implementation of HostGetModuleSourceRecord must conform to the following requirements:</p>
         <ul>
           <li>
-            Defines any host-specific module sources, by returning their concrete Module Record.
+            Defines any host-specific module sources, by returning their Module Source Record.
           </li>
           <li>
             For all other objects, returns ~not-a-source~.
           </li>
+          <li>
+            If called multiple times with the same _specifier_, the [[ModuleSourceKind]] of every returned Module Source Record must be equal.
+          </li>
         </ul>
+        <p>The default implementation of HostGetModuleSourceRecord is to return ~not-a-source~.</p>
       </emu-clause>
-      <p>The default implementation of HostGetModuleSourceModuleRecord is to return ~not-a-source~.</p>
     </emu-clause>
   </emu-clause>
 
@@ -2139,9 +2172,9 @@ contributors: Luca Casonato, Guy Bedford, Nicolò Ribaudo
         <emu-alg>
           1. Let _O_ be the *this* value.
           1. If _O_ is not an Object, return *undefined*.
-          1. Let _module_ be HostGetModuleSourceModuleRecord(_O_).
-          1. If _module_ is ~not-a-source~, return *undefined*.
-          1. Let _name_ be _module_.GetModuleSourceKind().
+          1. Let _sourceRecord_ be HostGetModuleSourceRecord(_O_).
+          1. If _sourceRecord_ is ~not-a-source~, return *undefined*.
+          1. Let _name_ be _sourceRecord_.[[ModuleSourceKind]].
           1. Assert: _name_ is a String.
           1. Return _name_.
         </emu-alg>
@@ -2165,7 +2198,7 @@ contributors: Luca Casonato, Guy Bedford, Nicolò Ribaudo
     <p><b>HostEnsureCanCompileStrings(...)</b></p>
     <p><b>HostFinalizeImportMeta(...)</b></p>
     <p><b>HostGetImportMetaProperties(...)</b></p>
-    <p><b><ins>HostGetModuleSourceModuleRecord</ins>(...)</b></p>
+    <p><b><ins>HostGetModuleSourceRecord</ins>(...)</b></p>
     <p><b>HostGrowSharedArrayBuffer(...)</b></p>
     <p><b>HostHasSourceTextAvailable(...)</b></p>
     <p><b>HostLoadImportedModule(...)</b></p>
